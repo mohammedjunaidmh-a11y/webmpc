@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallflower - Live Mood Journal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="palette-pensive">
+    <div class="orb" style="background: var(--accent);"></div>
+    <div class="orb" style="background: var(--secondary);"></div>
+    <div class="orb" style="background: var(--accent);"></div>
+<canvas id="particleCanvas"></canvas>
+
+<div class="container">
+    <header>
+        <div class="logo-container">
+            <div class="logo">W</div>
+            <h1>Wallflower</h1>
+        </div>
+        <p class="tagline">Write. The page listens. The world changes.</p>
+        <div class="mood-badge">
+            <div class="mood-dot"></div>
+            <span id="moodText">Pensive</span>
+        </div>
+    </header>
+
+    <div class="nav-tabs">
+        <div class="nav-tab active" data-page="journal">Journal</div>
+        <div class="nav-tab" data-page="calendar">Calendar</div>
+        <div class="nav-tab" data-page="insights">Insights</div>
+    </div>
+
+    <div class="page-view active" id="journalPage">
+        <div class="main-content">
+            <div class="editor-card">
+                <div class="card-header">
+                    <div class="date" id="currentDate"></div>
+                    <div class="controls">
+                        <button class="btn" id="saveBtn" title="Save (Ctrl+S)" aria-label="Save entry">
+                            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+                        </button>
+                        <button class="btn" id="clearBtn" title="Clear" aria-label="Clear text">
+                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                        <button class="btn" id="exportBtn" title="Export JSON" aria-label="Export entries">
+                            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </button>
+                        <button class="btn" id="importBtn" title="Import JSON" aria-label="Import entries">
+                            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <textarea id="editor" placeholder="Write like nobody's reading..." aria-label="Journal entry text"></textarea>
+                <div class="editor-footer">
+                    <span>Auto-saves locally • Private by default</span>
+                    <span><span id="charCount">0</span> characters</span>
+                </div>
+            </div>
+
+            <div class="timeline">
+                <h2>Timeline</h2>
+                <div class="timeline-list" id="timeline"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-view" id="calendarPage">
+        <div class="calendar-view">
+            <div class="calendar-controls">
+                <button class="calendar-nav-btn" id="prevMonth" aria-label="Previous month">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="calendar-selectors">
+                    <select id="monthSelect" class="calendar-select" aria-label="Select month"></select>
+                    <select id="yearSelect" class="calendar-select" aria-label="Select year"></select>
+                </div>
+                <button class="calendar-nav-btn" id="nextMonth" aria-label="Next month">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <h2 id="calendarMonth">December 2024</h2>
+            <div class="calendar-grid" id="calendarGrid" role="grid"></div>
+        </div>
+    </div>
+
+    <div class="page-view" id="insightsPage">
+        <div class="insights-view">
+            <h2>Insights</h2>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-label">Most Common Emotion</div>
+                    <div class="insight-value" id="topEmotion">-</div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-label">Entries This Month</div>
+                    <div class="insight-value" id="monthCount">0</div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-label">Current Streak</div>
+                    <div class="insight-value" id="streak">0</div>
+                    <div class="insight-sublabel" id="streakDays"></div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-label">Sentiment Trend</div>
+                    <div class="insight-value" id="sentimentTrend">→</div>
+                    <div class="insight-sublabel">Last 7 entries</div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-label">Emotional Intensity</div>
+                    <div class="insight-value" id="avgIntensity">0</div>
+                    <div class="insight-sublabel">Average score</div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-label">Top Emotion This Week</div>
+                    <div class="insight-value" id="weekEmotion">-</div>
+                </div>
+            </div>
+            <div class="insight-card" style="margin-top: 2rem;">
+                <div class="insight-label">Emotion Distribution</div>
+                <div class="insight-distribution" id="emotionDist"></div>
+            </div>
+            <div class="insight-card" style="margin-top: 2rem;">
+                <div class="insight-label">Weekly Mood Pattern</div>
+                <div class="insight-sublabel" id="weeklyPattern"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>A privacy-first mood journal. All data stays in your browser.</p>
+        <p style="margin-top: 0.5rem; font-size: 0.75rem; opacity: 0.7;">Press / to focus editor • Ctrl/Cmd+S to save</p>
+    </footer>
+</div>
+
+<div class="notification" id="notification">Entry saved!</div>
+<input type="file" id="importFile" style="display:none" accept=".json">
+
+<script src="app.js"></script>
+<script src="calendar.js"></script>
+</body>
+</html>
